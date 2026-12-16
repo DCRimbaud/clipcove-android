@@ -30,9 +30,10 @@ class TransferSecurityTest {
     @Test
     fun `token comparison accepts exact value and rejects others`() {
         val token = TransferSecurity.newToken()
+        val replacement = if (token.last() == '0') '1' else '0'
 
         assertTrue(TransferSecurity.tokenMatches(token, token))
-        assertFalse(TransferSecurity.tokenMatches(token, token.dropLast(1) + "0"))
+        assertFalse(TransferSecurity.tokenMatches(token, token.dropLast(1) + replacement))
     }
 
     /** Ensures untrusted attachment names cannot inject HTTP response headers. */
