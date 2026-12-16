@@ -376,12 +376,47 @@ object XhsSsrParser {
                     MediaImage(
                         url = secureUrl(url),
                         originalUrl = item.originalImageUrl(),
+                        livePhotoUrl = item.livePhotoStreamUrl(),
                         width = item.optInt("width").coerceAtLeast(0),
                         height = item.optInt("height").coerceAtLeast(0),
                     )
                 )
             }
         }
+    }
+
+    /**
+     * Resolves the official Live Photo video stream attached to one gallery item.
+     *
+     * Prefers H.264 for broad Android playback compatibility, upgrades insecure
+     * CDN URLs to HTTPS, and falls back to the first backup URL when the master
+     * URL is absent. Ordinary gallery images with non-Live-Photo streams are
+     * ignored so video-note covers do not gain a misleading download action.
+     */
+    private fun JSONObject.livePhotoStreamUrl(): String {
+        val stream = optJSONObject("stream") ?: return ""
+        val declaredLivePhoto = optBoolean("livePhoto", false) ||
+            optBoolean("live_photo", false)
+        for (codec in LIVE_PHOTO_CODECS) {
+            val candidates = stream.optJSONArray(codec) ?: continue
+            for (index in 0 until candidates.length()) {
+                val item = candidates.optJSONObject(index) ?: continue
+                val descriptor = item.optString("streamDesc")
+                    .ifBlank { item.optString("stream_desc") }
+                val streamType = item.optInt("streamType", item.optInt("stream_type", 0))
+                val liveMarker = streamType == LIVE_PHOTO_STREAM_TYPE ||
+                    descriptor.contains("LIVEPHOTO", ignoreCase = true)
+                if (!declaredLivePhoto && !liveMarker) continue
+
+                val backupUrls = item.optJSONArray("backupUrls")
+                    ?: item.optJSONArray("backup_urls")
+                val url = item.optString("masterUrl")
+                    .ifBlank { item.optString("master_url") }
+                    .ifBlank { backupUrls?.optString(0).orEmpty() }
+                if (url.isNotBlank()) return secureUrl(url)
+            }
+        }
+        return ""
     }
 
     /**
@@ -472,4 +507,6 @@ object XhsSsrParser {
         if (url.startsWith("http://")) "https://" + url.removePrefix("http://") else url
 
     private val CLEAN_IMAGE_FILE_ID = Regex("""[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*""")
+    private val LIVE_PHOTO_CODECS = listOf("h264", "h265", "h266", "av1")
+    private const val LIVE_PHOTO_STREAM_TYPE = 19
 }

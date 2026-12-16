@@ -2,6 +2,18 @@
 
 All notable changes to ClipCove are documented here.
 
+## [1.4.2] - 2026-12-16
+
+### Fixed
+
+- Xiaohongshu gallery items with Live Photo metadata now expose their official short video stream to the downloader.
+- Live Photo streams prefer H.264, upgrade insecure CDN URLs to HTTPS, and fall back to backup URLs when needed.
+- Stabilized the LAN transfer token tamper test against random trailing-zero collisions.
+
+### Changed
+
+- Version name set to `1.4.2` (`versionCode` 27).
+
 ## [1.4.1] - 2026-10-29
 
 ### Fixed

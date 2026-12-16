@@ -9,10 +9,10 @@ plugins {
 // Stable releases use 1.x.x; reserve 2.x.x for a major architecture change.
 val versionMajor = 1
 val versionMinor = 4
-val versionPatch = 1
+val versionPatch = 2
 val versionSuffix = ""
 val appVersionName = "$versionMajor.$versionMinor.$versionPatch$versionSuffix"
-val appVersionCode = 26
+val appVersionCode = 27
 val requestedAbis = providers.gradleProperty("clipcoveAbis")
     .orNull
     ?.split(',')

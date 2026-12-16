@@ -195,6 +195,112 @@ class XhsSsrParserTest {
         assertEquals("https://sns-webpic-qc.xhscdn.com/fallback.jpg", media.images.single().preferredUrl)
     }
 
+    /** Ensures Xiaohongshu Live Photo streams prefer H.264 and upgrade to HTTPS. */
+    @Test
+    fun `maps live photo stream into gallery media`() {
+        val note = JSONObject()
+            .put("noteId", NOTE_ID)
+            .put("title", "动图笔记")
+            .put("type", "normal")
+            .put("user", JSONObject().put("nickname", "作者"))
+            .put(
+                "imageList",
+                JSONArray().put(
+                    JSONObject()
+                        .put("livePhoto", true)
+                        .put("fileId", "notes_pre_post/live-image")
+                        .put("url", "https://sns-webpic-qc.xhscdn.com/preview.jpg")
+                        .put(
+                            "stream",
+                            JSONObject()
+                                .put(
+                                    "h265",
+                                    JSONArray().put(
+                                        JSONObject().put(
+                                            "masterUrl",
+                                            "https://example.com/live-h265.mp4",
+                                        )
+                                    )
+                                )
+                                .put(
+                                    "h264",
+                                    JSONArray().put(
+                                        JSONObject()
+                                            .put(
+                                                "masterUrl",
+                                                "http://example.com/live-h264.mp4",
+                                            )
+                                            .put("streamDesc", "WEB_LIVEPHOTO_19")
+                                            .put("streamType", 19)
+                                    )
+                                )
+                        )
+                )
+            )
+
+        val media = (XhsSsrParser.parse(html(stateFor(note)), sourceUrl()) as ParseResult.Success).media
+
+        assertEquals("https://example.com/live-h264.mp4", media.images.single().livePhotoUrl)
+        assertEquals(
+            "https://sns-img-bd.xhscdn.com/notes_pre_post/live-image?imageView2/2/format/jpg",
+            media.images.single().preferredUrl,
+        )
+    }
+
+    /** Ensures Live Photo backup URLs work while ordinary media streams are ignored. */
+    @Test
+    fun `falls back to backup live photo url and ignores ordinary streams`() {
+        val note = JSONObject()
+            .put("noteId", NOTE_ID)
+            .put("title", "备用动图")
+            .put("type", "normal")
+            .put("user", JSONObject().put("nickname", "作者"))
+            .put(
+                "imageList",
+                JSONArray()
+                    .put(
+                        JSONObject()
+                            .put("livePhoto", true)
+                            .put("urlDefault", "https://example.com/live-cover.jpg")
+                            .put(
+                                "stream",
+                                JSONObject().put(
+                                    "h264",
+                                    JSONArray().put(
+                                        JSONObject().put(
+                                            "backupUrls",
+                                            JSONArray().put(
+                                                "http://example.com/live-backup.mp4"
+                                            ),
+                                        )
+                                    )
+                                )
+                            )
+                    )
+                    .put(
+                        JSONObject()
+                            .put("urlDefault", "https://example.com/plain.jpg")
+                            .put(
+                                "stream",
+                                JSONObject().put(
+                                    "h264",
+                                    JSONArray().put(
+                                        JSONObject().put(
+                                            "masterUrl",
+                                            "https://example.com/video-cover.mp4",
+                                        )
+                                    )
+                                )
+                            )
+                    )
+            )
+
+        val media = (XhsSsrParser.parse(html(stateFor(note)), sourceUrl()) as ParseResult.Success).media
+
+        assertEquals("https://example.com/live-backup.mp4", media.images[0].livePhotoUrl)
+        assertEquals("", media.images[1].livePhotoUrl)
+    }
+
     /** Ensures CDN media URLs are upgraded to HTTPS before reaching the downloader. */
     @Test
     fun `upgrades insecure CDN URLs to HTTPS`() {

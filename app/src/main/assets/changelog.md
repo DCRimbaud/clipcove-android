@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+
+- Xiaohongshu gallery Live Photos now expose their official short video stream, so the animated image downloads as a playable MP4.
+- Live Photo streams prefer H.264, upgrade HTTP URLs to HTTPS, and fall back to backup URLs when the primary URL is missing.
+
 ## 1.4.1
 
 - Xiaohongshu gallery images and covers now use the clean official image source instead of the watermarked H5 preview.
