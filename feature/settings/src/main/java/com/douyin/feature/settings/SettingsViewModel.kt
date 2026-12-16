@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 DCRimbaud
  * Author: DCRimbaud
  *
@@ -35,7 +35,7 @@ sealed interface UpdateUiState {
     data object UpToDate : UpdateUiState
     /** A newer release is available and can be installed. */
     data class Available(val release: AppRelease) : UpdateUiState
-    /** An APK is being downloaded or its routes are being probed. */
+    /** An APK is being downloaded directly from GitHub. */
     data class Downloading(val release: AppRelease, val progress: Int) : UpdateUiState
     /** Android's unknown-source permission must be granted before downloading. */
     data class PermissionRequired(val release: AppRelease) : UpdateUiState
@@ -67,7 +67,6 @@ class SettingsViewModel(
 
     val autoSave: StateFlow<Boolean> = settingsRepo.autoSaveToDownloads
     val autoParseSharedLinks: StateFlow<Boolean> = settingsRepo.autoParseSharedLinks
-    val autoUpdateMirrors: StateFlow<Boolean> = settingsRepo.autoUpdateMirrors
     val appLanguage: StateFlow<AppLanguage> = settingsRepo.appLanguage
 
     private val _message = MutableStateFlow<SettingsMessage?>(null)
@@ -99,18 +98,6 @@ class SettingsViewModel(
                 SharedR.string.settings_message_auto_parse_on
             } else {
                 SharedR.string.settings_message_auto_parse_off
-            },
-        )
-    }
-
-    /** Persists whether update transports may use approved mirrors. */
-    fun setAutoUpdateMirrors(value: Boolean) {
-        settingsRepo.setAutoUpdateMirrors(value)
-        publishMessage(
-            if (value) {
-                SharedR.string.settings_message_mirrors_on
-            } else {
-                SharedR.string.settings_message_mirrors_off
             },
         )
     }
@@ -211,7 +198,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             _updateState.value = try {
                 val latest = ReleaseSelector.newest(
-                    updateRepository.getReleases(settingsRepo.autoUpdateMirrors.value),
+                    updateRepository.getReleases(),
                     versionName,
                 )
                 if (latest == null) UpdateUiState.UpToDate else UpdateUiState.Available(latest)
@@ -224,8 +211,8 @@ class SettingsViewModel(
     /**
      * Downloads, verifies, and opens the currently selected update.
      *
-     * Probe progress, permission requirements, installer handoff, and terminal
-     * failures are all represented by [UpdateUiState].
+     * Permission requirements, installer handoff, and terminal failures are
+     * all represented by [UpdateUiState].
      */
     fun downloadAndInstallUpdate() {
         val release = _updateState.value.pendingRelease() ?: return
@@ -235,7 +222,6 @@ class SettingsViewModel(
             try {
                 val result = updateInstaller.downloadAndInstall(
                     release = release,
-                    allowMirrors = settingsRepo.autoUpdateMirrors.value,
                 ) { progress ->
                     if (progress < 100) {
                         _updateState.value = UpdateUiState.Downloading(release, progress)

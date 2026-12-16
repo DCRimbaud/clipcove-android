@@ -29,7 +29,7 @@ A parser change should include a minimal sanitized fixture. A persistence change
 
 Public specifications, official API documentation, and general architecture patterns are valid references. Source code may be adapted only when all of the following are true:
 
-1. The license is compatible with GPL-3.0 distribution.
+1. The license is compatible with MIT for original ClipCove code and with GPL-3.0 obligations where a GPL component is included.
 2. Required copyright and license notices are retained.
 3. The copied scope is minimal and has a clear maintenance owner.
 4. A test or fixture verifies the adapted behavior.

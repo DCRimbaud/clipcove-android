@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 DCRimbaud
  * Author: DCRimbaud
  *
@@ -124,7 +124,6 @@ import java.io.File
 fun SettingsScreen(viewModel: SettingsViewModel) {
     val autoSave by viewModel.autoSave.collectAsStateWithLifecycle()
     val autoParseSharedLinks by viewModel.autoParseSharedLinks.collectAsStateWithLifecycle()
-    val autoUpdateMirrors by viewModel.autoUpdateMirrors.collectAsStateWithLifecycle()
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val wifiRunning by viewModel.wifiRunning.collectAsStateWithLifecycle()
@@ -237,25 +236,6 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     Switch(
                         checked = autoParseSharedLinks,
                         onCheckedChange = viewModel::setAutoParseSharedLinks,
-                        colors = SwitchDefaults.colors(
-                            checkedTrackColor = DyRed,
-                            checkedThumbColor = Color.White,
-                            uncheckedTrackColor = DyInput,
-                            uncheckedThumbColor = DyTextSecondary,
-                        ),
-                    )
-                },
-            )
-            HorizontalDivider(color = DyBorder.copy(alpha = 0.6f))
-            SettingRow(
-                icon = Icons.Filled.SystemUpdate,
-                tint = DyGreen,
-                title = stringResource(SharedR.string.settings_update_mirrors_title),
-                description = stringResource(SharedR.string.settings_update_mirrors_description),
-                trailing = {
-                    Switch(
-                        checked = autoUpdateMirrors,
-                        onCheckedChange = viewModel::setAutoUpdateMirrors,
                         colors = SwitchDefaults.colors(
                             checkedTrackColor = DyRed,
                             checkedThumbColor = Color.White,
@@ -401,7 +381,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 icon = updateIcon,
                 tint = updateTint,
                 title = updateActionTitle(updateState),
-                description = updateActionDescription(updateState, autoUpdateMirrors),
+                description = updateActionDescription(updateState),
                 onClick = {
                     if (updateState is UpdateUiState.Downloading) return@ActionRow
                     when {
@@ -705,11 +685,10 @@ private fun updateActionTitle(state: UpdateUiState): String = when (state) {
         SharedR.string.update_title_available,
         state.release.tagName,
     )
-    is UpdateUiState.Downloading -> if (state.progress > 0) {
-        stringResource(SharedR.string.update_title_downloading_progress, state.progress)
-    } else {
-        stringResource(SharedR.string.update_title_downloading_probe)
-    }
+    is UpdateUiState.Downloading -> stringResource(
+        SharedR.string.update_title_downloading_progress,
+        state.progress,
+    )
     is UpdateUiState.PermissionRequired -> stringResource(SharedR.string.update_title_permission)
     is UpdateUiState.InstallReady -> stringResource(SharedR.string.update_title_installer)
     is UpdateUiState.Failed -> if (state.release != null) {
@@ -720,7 +699,7 @@ private fun updateActionTitle(state: UpdateUiState): String = when (state) {
 }
 
 @Composable
-private fun updateActionDescription(state: UpdateUiState, autoUpdateMirrors: Boolean): String = when (state) {
+private fun updateActionDescription(state: UpdateUiState): String = when (state) {
     UpdateUiState.Idle -> stringResource(SharedR.string.update_description_idle)
     UpdateUiState.Checking -> stringResource(SharedR.string.update_description_checking)
     UpdateUiState.UpToDate -> stringResource(SharedR.string.update_description_current)
@@ -731,18 +710,9 @@ private fun updateActionDescription(state: UpdateUiState, autoUpdateMirrors: Boo
         } else {
             ""
         }
-        val routeHint = if (autoUpdateMirrors) {
-            stringResource(SharedR.string.update_available_mirror_hint)
-        } else {
-            ""
-        }
-        stringResource(SharedR.string.update_description_available, sizeHint, routeHint)
+        stringResource(SharedR.string.update_description_available, sizeHint)
     }
-    is UpdateUiState.Downloading -> if (state.progress > 0) {
-        stringResource(SharedR.string.update_description_downloading)
-    } else {
-        stringResource(SharedR.string.update_description_probing)
-    }
+    is UpdateUiState.Downloading -> stringResource(SharedR.string.update_description_downloading)
     is UpdateUiState.PermissionRequired -> stringResource(SharedR.string.update_description_permission)
     is UpdateUiState.InstallReady -> stringResource(SharedR.string.update_description_installer)
     is UpdateUiState.Failed -> if (state.release != null) {

@@ -1,13 +1,14 @@
 # Third-Party Notices
 
-ClipCove is licensed under GPL-3.0 and includes or references the following third-party work. Copyright remains with the original authors.
+Original ClipCove source code is licensed under MIT. Third-party work listed below remains under its original license, and copyright remains with the original authors.
 
 ## TikTokDownloader / ABogus
 
 - Project: <https://github.com/JoeanAmier/TikTokDownloader>
 - File: `app/src/main/python/douyin/abogus.py`
-- License: GNU General Public License v3.0
+- License: GNU General Public License v3.0 for the original TikTokDownloader code
 - The original notice is retained in the source file header.
+- Because the Android APK imports and bundles this GPL component, distributing the combined APK must comply with GPL-3.0 for that combined work.
 
 ## Douyin_TikTok_Download_API
 
@@ -28,8 +29,16 @@ ClipCove is licensed under GPL-3.0 and includes or references the following thir
 - Kotlin and Kotlin Coroutines: Apache License 2.0
 - Koin: Apache License 2.0
 - OkHttp and Coil: Apache License 2.0
-- Chaquopy: governed by its upstream license
-- ffmpeg-kit: governed by its upstream and FFmpeg licenses
-- gmssl, requests, and other Python packages: governed by their respective project licenses
+- org.json: Public Domain
+- Chaquopy 15.x: MIT License
+- ffmpeg-kit-min 6.0-2 and FFmpeg libraries: GNU LGPL v3.0 and their bundled component licenses
+- gmssl 3.2.2: BSD
+- requests 2.32.3: Apache License 2.0
+- pycryptodomex 3.21.0: BSD and Public Domain
+- urllib3: MIT License
+- charset-normalizer: MIT License
+- idna: BSD-3-Clause
+- certifi: MPL-2.0
+- Gradle Wrapper scripts: Apache License 2.0
 
 Review the exact dependency versions and their distribution obligations before publishing binaries.

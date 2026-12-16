@@ -63,9 +63,13 @@ app/build/outputs/apk/release/app-release.apk
 
 The debug-signed test variants are written to `app/build/outputs/apk/stagingRelease/`.
 
-## Gitee Mirror
+## Update Delivery
 
-The Gitee repository is a read-only mirror. GitHub remains canonical. Release assets mirrored under the `release-assets` branch must keep the exact GitHub asset names so `UpdateDownloadRoutes` can map both APK and checksum URLs safely.
+The in-app updater downloads release metadata, the matching checksum, and the APK directly from GitHub. It does not probe or switch through Gitee or public proxy routes. Publish ABI-specific APKs with matching `.sha256` assets on GitHub Releases; users need a network that can reach GitHub directly, such as a VPN where GitHub is otherwise blocked.
+
+## Licensing
+
+Original ClipCove source code is released under MIT. Keep `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, and the original header in `app/src/main/python/douyin/abogus.py` intact. Because release APKs bundle the GPL-3.0 `abogus.py` component and LGPL-3.0 ffmpeg-kit libraries, binary distribution must continue to satisfy those component obligations. Replacing `abogus.py` would be required before offering the complete APK under solely permissive terms.
 
 Verify the signature:
 

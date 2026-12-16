@@ -2,6 +2,25 @@
 
 All notable changes to ClipCove are documented here.
 
+## [1.4.3] - 2026-12-16
+
+### Changed
+
+- In-app updates now connect directly to GitHub for release metadata, checksum lookup, and APK downloads.
+- Removed automatic mirror route probing, Gitee chunk downloads, and the update acceleration routes setting so VPN connections are not slowed by unreachable or throttled mirrors.
+
+### Removed
+
+- Multi-route update probing and mirror fallback code.
+
+### Licensing
+
+- Relicensed original ClipCove source code under MIT while retaining GPL-3.0 for `abogus.py`, LGPL-3.0 for ffmpeg-kit libraries, and all third-party notices.
+
+### Version
+
+- Version name set to `1.4.3` (`versionCode` 28).
+
 ## [1.4.2] - 2026-12-16
 
 ### Fixed

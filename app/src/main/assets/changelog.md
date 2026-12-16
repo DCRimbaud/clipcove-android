@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3
+
+- In-app updates now download directly from GitHub without route probing or mirror switching.
+- Removed the update acceleration routes setting; connect through a working GitHub network such as VPN for faster, predictable downloads.
+- Original ClipCove source code is now MIT-licensed; GPL-3.0 and LGPL-3.0 third-party components retain their own licenses.
+
 ## 1.4.2
 
 - Xiaohongshu gallery Live Photos now expose their official short video stream, so the animated image downloads as a playable MP4.

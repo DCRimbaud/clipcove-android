@@ -1,6 +1,6 @@
 """Share-text and short-link parsing for Douyin references.
 
-SPDX-License-Identifier: GPL-3.0-only
+SPDX-License-Identifier: MIT
 Copyright (c) 2026 DCRimbaud
 Author: DCRimbaud
 """

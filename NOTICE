@@ -1,9 +1,15 @@
 ClipCove
-Copyright (C) 2026 DCRimbaud
+Copyright (c) 2026 DCRimbaud
 
-This product includes or references software from:
-- JoeanAmier/TikTokDownloader, licensed under GPL-3.0
-- Evil0ctal/Douyin_TikTok_Download_API, licensed under Apache-2.0
-- Johnserf-Seed/f2, licensed under Apache-2.0
+Original ClipCove source code is licensed under the MIT License (see LICENSE).
+Third-party components retain their own licenses and notices (see
+THIRD_PARTY_NOTICES.md).
 
-See THIRD_PARTY_NOTICES.md and third_party/Apache-2.0.txt for details.
+Important component constraints:
+- app/src/main/python/douyin/abogus.py remains GPL-3.0. The Android APK imports
+  and bundles it, so distributing the combined APK must comply with GPL-3.0
+  for that combined work.
+- ffmpeg-kit-min 6.0-2 and bundled FFmpeg libraries remain LGPL-3.0 and are
+  subject to their upstream and component licenses.
+- Chaquopy 15.x is MIT-licensed.
+- Gradle Wrapper scripts are Apache-2.0 licensed.

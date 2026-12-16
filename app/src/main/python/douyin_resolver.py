@@ -1,6 +1,6 @@
 """Douyin resolver entry point exposed to the Android Chaquopy runtime.
 
-SPDX-License-Identifier: GPL-3.0-only
+SPDX-License-Identifier: MIT
 Copyright (c) 2026 DCRimbaud
 Author: DCRimbaud
 """

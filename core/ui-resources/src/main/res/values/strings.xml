@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SPDX-License-Identifier: GPL-3.0-only
+  SPDX-License-Identifier: MIT
   Copyright (c) 2026 DCRimbaud
   Author: DCRimbaud
 
@@ -199,8 +199,6 @@
     <string name="settings_auto_save_description">Copy completed downloads to the phone’s public Downloads folder.</string>
     <string name="settings_auto_parse_title">Parse shared links automatically</string>
     <string name="settings_auto_parse_description">Start parsing immediately after another app shares a link to ClipCove.</string>
-    <string name="settings_update_mirrors_title">Update acceleration routes</string>
-    <string name="settings_update_mirrors_description">Detect and switch GitHub acceleration routes automatically; packages are still verified by signature and SHA-256.</string>
     <string name="settings_language_description">System language, English, or Simplified Chinese</string>
     <string name="settings_language_current">Current: %1$s</string>
     <string name="settings_lan_section">LAN file transfer</string>
@@ -253,7 +251,6 @@
     <string name="update_title_current">You’re up to date</string>
     <string name="update_title_available">New version %1$s available</string>
     <string name="update_title_downloading_progress">Downloading update %1$d%%</string>
-    <string name="update_title_downloading_probe">Selecting an update route</string>
     <string name="update_title_permission">Install permission required</string>
     <string name="update_title_installer">Installer opened</string>
     <string name="update_title_failed_retry">Update failed; tap to retry</string>
@@ -262,10 +259,8 @@
     <string name="update_description_checking">Connecting to GitHub…</string>
     <string name="update_description_current">This version is the latest available on GitHub</string>
     <string name="update_available_size"> (about %1$s)</string>
-    <string name="update_available_mirror_hint"> Available acceleration routes will be detected automatically.</string>
-    <string name="update_description_available">Tap to download and verify the APK%1$s, then open the system installer. WiFi is recommended.%2$s</string>
+    <string name="update_description_available">Tap to download and verify the APK%1$s directly from GitHub, then open the system installer. A working GitHub connection, such as a VPN, is required.</string>
     <string name="update_description_downloading">Downloading inside ClipCove. Keep the network connected.</string>
-    <string name="update_description_probing">Testing available routes; the download will start as soon as one responds.</string>
     <string name="update_description_permission">Allow ClipCove to install unknown apps in system settings, then return and tap again.</string>
     <string name="update_description_installer">Follow the system installer to finish upgrading. You can tap again after that page closes.</string>
     <string name="update_description_failed_retry">The last update attempt failed. Tap to retry.</string>
@@ -275,8 +270,6 @@
     <string name="settings_message_auto_save_off">Auto-save is off.</string>
     <string name="settings_message_auto_parse_on">Shared links will be parsed automatically.</string>
     <string name="settings_message_auto_parse_off">Shared links will only fill the input field.</string>
-    <string name="settings_message_mirrors_on">Acceleration routes will be tried when GitHub downloads fail.</string>
-    <string name="settings_message_mirrors_off">Updates will use GitHub directly only.</string>
     <string name="settings_message_wifi_on">WiFi transfer is on.</string>
     <string name="settings_message_wifi_off">WiFi transfer is off.</string>
     <string name="settings_message_wifi_failed">Could not start WiFi transfer. Check the network.</string>

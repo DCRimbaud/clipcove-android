@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SPDX-License-Identifier: GPL-3.0-only
+  SPDX-License-Identifier: MIT
   Copyright (c) 2026 DCRimbaud
   Author: DCRimbaud
 
@@ -199,8 +199,6 @@
     <string name="settings_auto_save_description">下载完成后同步保存到手机公共「下载」目录。</string>
     <string name="settings_auto_parse_title">分享链接自动解析</string>
     <string name="settings_auto_parse_description">从其他 App 分享链接到 ClipCove 后立即开始解析。</string>
-    <string name="settings_update_mirrors_title">更新加速线路</string>
-    <string name="settings_update_mirrors_description">自动探测并切换 GitHub 加速线路；安装包仍会校验签名和 SHA-256。</string>
     <string name="settings_language_description">跟随系统、English 或简体中文</string>
     <string name="settings_language_current">当前：%1$s</string>
     <string name="settings_lan_section">局域网传文件</string>
@@ -253,7 +251,6 @@
     <string name="update_title_current">已是最新版本</string>
     <string name="update_title_available">发现新版本 %1$s</string>
     <string name="update_title_downloading_progress">正在下载更新 %1$d%%</string>
-    <string name="update_title_downloading_probe">正在选择更新线路</string>
     <string name="update_title_permission">需要安装权限</string>
     <string name="update_title_installer">安装器已打开</string>
     <string name="update_title_failed_retry">更新失败，点按重试</string>
@@ -262,10 +259,8 @@
     <string name="update_description_checking">正在连接 GitHub，请稍候…</string>
     <string name="update_description_current">当前版本已是 GitHub 上可用的最新版本</string>
     <string name="update_available_size">（约 %1$s）</string>
-    <string name="update_available_mirror_hint">会自动探测可用加速线路。</string>
-    <string name="update_description_available">点按自动下载并校验 APK%1$s，随后打开系统安装器。建议连接 WiFi。%2$s</string>
+    <string name="update_description_available">点按从 GitHub 直连下载并校验 APK%1$s，随后打开系统安装器。需要可访问 GitHub 的网络（例如 VPN）。</string>
     <string name="update_description_downloading">正在应用内下载更新，请保持网络连接。</string>
-    <string name="update_description_probing">正在并发探测可用线路，找到后会立即开始下载。</string>
     <string name="update_description_permission">请在系统页面允许 ClipCove 安装未知应用，然后返回本页再次点按。</string>
     <string name="update_description_installer">请按系统安装页提示完成升级；页面关闭后可再次点按。</string>
     <string name="update_description_failed_retry">上次更新没有完成，点按重试。</string>
@@ -275,8 +270,6 @@
     <string name="settings_message_auto_save_off">已关闭自动保存。</string>
     <string name="settings_message_auto_parse_on">分享链接导入后将自动解析。</string>
     <string name="settings_message_auto_parse_off">分享链接仅填入输入框。</string>
-    <string name="settings_message_mirrors_on">GitHub 下载失败时会自动尝试加速线路。</string>
-    <string name="settings_message_mirrors_off">更新将仅使用 GitHub 直连。</string>
     <string name="settings_message_wifi_on">WiFi 传输已开启。</string>
     <string name="settings_message_wifi_off">WiFi 传输已关闭。</string>
     <string name="settings_message_wifi_failed">启动失败，请检查网络。</string>

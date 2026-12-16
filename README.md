@@ -1,7 +1,7 @@
 # ClipCove
 
 [![Android CI](https://github.com/DCRimbaud/clipcove-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/DCRimbaud/clipcove-android/actions/workflows/android-ci.yml)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/DCRimbaud/clipcove-android?include_prereleases)](https://github.com/DCRimbaud/clipcove-android/releases)
 
 ClipCove is a local-first Android media downloader for **Douyin** and **Xiaohongshu**. Paste a share link and save public videos, image galleries, audio, and Live Photos directly to your device. There is no backend service: history, favorites, settings, and download tasks stay on the phone.
@@ -23,8 +23,7 @@ ClipCove is a local-first Android media downloader for **Douyin** and **Xiaohong
 - Local favorites and history that retain source URLs for reliable re-resolution
 - Versioned backup export and restore, including legacy backup compatibility
 - Sanitized local parser diagnostics and manual GitHub release checks
-- In-app update download with SHA-256, package, version, and signing-certificate verification
-- Automatic multi-route GitHub update fallback with fast route probing for networks where direct downloads are blocked
+- Direct GitHub in-app update downloads with SHA-256, package, version, and signing-certificate verification
 - Clear-all data control and configurable release signing
 - Live Photo and audio merging with FFmpeg
 - Built-in WiFi transfer server for moving files to a computer
@@ -35,7 +34,8 @@ ClipCove is a local-first Android media downloader for **Douyin** and **Xiaohong
 ## Download Mirrors
 
 - [GitHub Releases](https://github.com/DCRimbaud/clipcove-android/releases) is the canonical source for source code, releases, security advisories, and issue tracking.
-- [Gitee mirror](https://gitee.com/a917947622/clipcove-android) is a read-only mirror for users in mainland China. It is not the source of truth; mirror lag or missing assets may occur.
+- [Gitee mirror](https://gitee.com/a917947622/clipcove-android) is a read-only manual mirror for users in mainland China. It is not the source of truth; mirror lag or missing assets may occur.
+- The in-app updater always connects directly to GitHub and does not probe or switch through mirrors.
 
 ## Tech Stack
 
@@ -134,6 +134,7 @@ Versions before `1.0.2` used a different package ID. Uninstall the old test buil
 - Douyin and Xiaohongshu APIs, anti-bot checks, and SSR data structures change frequently.
 - Xiaohongshu `xsec_token` values expire, so old share links must be copied again.
 - Anonymous parsing may hit rate limits or verification challenges.
+- In-app updates require a network that can reach GitHub directly, such as a VPN connection where GitHub is otherwise blocked.
 - Current GitHub release artifacts use debug signing. Configure your own release keystore before production distribution.
 - Android always displays a final system installation confirmation; ordinary apps cannot silently install updates.
 - ClipCove does not provide account login, bulk scraping, proxy pools, or commercial collection features.
@@ -158,4 +159,6 @@ Bug reports, compatibility fixes, and tests are welcome. Read [CONTRIBUTING.md](
 
 ## License
 
-ClipCove is released under the **GNU General Public License v3.0**. See [LICENSE](LICENSE). Third-party attribution is documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original ClipCove source code is released under the **MIT License**. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Third-party components keep their own licenses. In particular, `app/src/main/python/douyin/abogus.py` remains **GPL-3.0**, `ffmpeg-kit-min` and FFmpeg libraries remain **LGPL-3.0**, and Chaquopy is MIT. Because the Android APK imports and bundles the GPL-3.0 component, distributing the combined APK must comply with GPL-3.0 for that combined work; replacing that component would be required before offering the whole APK under only permissive terms.

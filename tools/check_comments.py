@@ -1,6 +1,6 @@
 """Validate ClipCove's public-repository comment policy.
 
-SPDX-License-Identifier: GPL-3.0-only
+SPDX-License-Identifier: MIT
 Copyright (c) 2026 DCRimbaud
 Author: DCRimbaud
 
@@ -46,7 +46,7 @@ def has_header(path: Path) -> bool:
     """Return whether the first lines contain an SPDX identifier and public author."""
     prefix = "\n".join(path.read_text(encoding="utf-8").splitlines()[:12])
     return (
-        "SPDX-License-Identifier: GPL-3.0-only" in prefix
+        "SPDX-License-Identifier: MIT" in prefix
         and "Author: DCRimbaud" in prefix
     )
 

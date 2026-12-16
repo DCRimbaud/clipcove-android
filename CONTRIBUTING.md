@@ -31,7 +31,7 @@ python tools\smoke_network.py
 
 ## Third-Party Code
 
-Public specifications, official API documentation, and general architecture patterns are welcome references. Do not copy code from projects with unknown, non-commercial, or GPL-incompatible licenses. When a compatible implementation is adapted, retain its copyright and license notice and update `THIRD_PARTY_NOTICES.md`.
+Public specifications, official API documentation, and general architecture patterns are welcome references. Do not copy code from projects with unknown, non-commercial, or incompatible licenses. Original contributions must be compatible with MIT; third-party files remain under their original licenses, such as the GPL-3.0 `abogus.py`. When a compatible implementation is adapted, retain its copyright and license notice and update `THIRD_PARTY_NOTICES.md`.
 
 Read [Architecture](docs/ARCHITECTURE.md), [Quality Gate](docs/QUALITY.md), and [Privacy](docs/PRIVACY.md) before making broad changes. Release signing is documented in [Release And Signing](docs/RELEASE.md).
 
@@ -41,4 +41,4 @@ Include the app version, Android version, device model, platform, and link type.
 
 ## Pull Requests
 
-Explain the problem, approach, and verification evidence. UI changes should include sanitized screenshots. By contributing, you agree that your changes are licensed under GPL-3.0.
+Explain the problem, approach, and verification evidence. UI changes should include sanitized screenshots. By contributing, you agree that your original contributions are licensed under MIT.

@@ -1,9 +1,9 @@
 /*
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 DCRimbaud
  * Author: DCRimbaud
  *
- * Defines user preference flows for saving, parsing, language, and update behavior.
+ * Defines user preference flows for saving, parsing, and language.
  */
 package com.douyin.data.settings
 
@@ -20,9 +20,6 @@ interface SettingsRepository {
     /** Auto-parse links received through Android's share sheet. */
     val autoParseSharedLinks: StateFlow<Boolean>
 
-    /** Retry blocked GitHub release downloads through public accelerator mirrors. */
-    val autoUpdateMirrors: StateFlow<Boolean>
-
     /** Current app-language preference. */
     val appLanguage: StateFlow<AppLanguage>
 
@@ -30,8 +27,6 @@ interface SettingsRepository {
     fun setAutoSave(value: Boolean)
     /** Persists whether supported shared text starts parsing automatically. */
     fun setAutoParseSharedLinks(value: Boolean)
-    /** Persists whether update checks and downloads may use approved mirror routes. */
-    fun setAutoUpdateMirrors(value: Boolean)
     /** Persists the app-language choice; the activity applies it on recreation. */
     fun setAppLanguage(language: AppLanguage)
 }

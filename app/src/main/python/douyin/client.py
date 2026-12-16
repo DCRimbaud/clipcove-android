@@ -1,6 +1,6 @@
 """Douyin web API client, signed request transport, and media extraction helpers.
 
-SPDX-License-Identifier: GPL-3.0-only
+SPDX-License-Identifier: MIT
 Copyright (c) 2026 DCRimbaud
 Author: DCRimbaud
 """

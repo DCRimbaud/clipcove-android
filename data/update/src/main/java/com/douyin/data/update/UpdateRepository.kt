@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 DCRimbaud
  * Author: DCRimbaud
  *
@@ -43,9 +43,9 @@ data class AppRelease(
     val assets: List<ReleaseAsset> = emptyList(),
 )
 
-/** Manual GitHub release lookup port with optional approved proxy fallback. */
+/** Manual GitHub release lookup port. */
 interface UpdateRepository {
-    suspend fun getReleases(allowMirrors: Boolean = true): List<AppRelease>
+    suspend fun getReleases(): List<AppRelease>
 }
 
 /** Pure semantic-version selection policy for update candidates. */
