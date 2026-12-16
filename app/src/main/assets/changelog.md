@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Added X (Twitter) support for public video tweets, multi-photo galleries, and animated GIFs.
+- X videos offer MP4 quality choices and keep the original audio; X animated GIFs download as their original silent MP4 loop with a poster image.
+- Added X history/favorites, canonical share links, PNG image handling, and clearer no-media errors.
+
 ## 1.4.3
 
 - In-app updates now download directly from GitHub without route probing or mirror switching.

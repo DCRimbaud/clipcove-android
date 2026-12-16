@@ -14,6 +14,7 @@ enum class ParseFailureType {
     NETWORK,
     RISK_CONTROL,
     CONTENT_UNAVAILABLE,
+    NO_MEDIA,
     RESPONSE_CHANGED,
     UNKNOWN,
 }

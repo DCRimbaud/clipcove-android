@@ -32,6 +32,8 @@ import com.douyin.data.history.HistoryRepository
 import com.douyin.data.merger.VideoMerger
 import com.douyin.data.settings.SettingsRepository
 import com.douyin.data.settings.withAppLanguage
+import com.douyin.data.twitter.TwitterRepository
+import com.douyin.data.twitter.TwitterSyndicationParser
 import com.douyin.data.xhs.XhsRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val douyinRepo: DouyinRepository,
     private val xhsRepo: XhsRepository,
+    private val twitterRepo: TwitterRepository,
     private val historyRepo: HistoryRepository,
     private val downloadRepo: DownloadRepository,
     private val merger: VideoMerger,
@@ -197,11 +200,7 @@ class HomeViewModel(
         _loading.value = true
         _error.value = null
         val platform = detectPlatform(originalInput)
-        val target = if (platform == SourcePlatform.XIAOHONGSHU) {
-            extractHttpUrl(originalInput)
-        } else {
-            originalInput
-        }
+        val target = if (platform == SourcePlatform.DOUYIN) originalInput else extractHttpUrl(originalInput)
 
         viewModelScope.launch {
             try {
@@ -280,9 +279,10 @@ class HomeViewModel(
     fun enqueueGallery(title: String, mediaId: String, images: List<MediaImage>) {
         val downloadable = images.filter { it.preferredUrl.isNotBlank() }
         downloadable.forEachIndexed { index, image ->
+            val extension = image.preferredExtension.ifBlank { "jpg" }
             downloadRepo.enqueue(
                 title = "${title}_image${index + 1}",
-                filename = "${mediaId}_${index + 1}_image.jpg",
+                filename = "${mediaId}_${index + 1}_image.$extension",
                 url = image.preferredUrl,
             )
         }
@@ -316,6 +316,7 @@ class HomeViewModel(
     private suspend fun resolve(platform: SourcePlatform, target: String): ParseResult = when (platform) {
         SourcePlatform.DOUYIN -> douyinRepo.resolve(target)
         SourcePlatform.XIAOHONGSHU -> xhsRepo.resolve(target)
+        SourcePlatform.TWITTER -> twitterRepo.resolve(target)
     }
 
     private fun applySuccess(media: MediaInfo, originalInput: String) {
@@ -339,20 +340,20 @@ class HomeViewModel(
 
     private fun detectPlatform(input: String): SourcePlatform {
         val normalized = input.lowercase()
-        return if (normalized.contains("xiaohongshu.com") ||
-            normalized.contains("xhslink.com") ||
-            normalized.contains("xhslink.cn") ||
-            input.matches(Regex("""(?i)[a-f0-9]{24}"""))
-        ) {
-            SourcePlatform.XIAOHONGSHU
-        } else {
-            SourcePlatform.DOUYIN
+        return when {
+            TwitterSyndicationParser.extractStatusId(input) != null -> SourcePlatform.TWITTER
+            normalized.contains("xiaohongshu.com") ||
+                normalized.contains("xhslink.com") ||
+                normalized.contains("xhslink.cn") ||
+                input.matches(Regex("""(?i)[a-f0-9]{24}""")) -> SourcePlatform.XIAOHONGSHU
+            else -> SourcePlatform.DOUYIN
         }
     }
 
     private fun looksLikeSupportedLink(text: String): Boolean {
         val normalized = text.lowercase()
-        return normalized.contains("v.douyin.com") ||
+        return TwitterSyndicationParser.extractStatusId(text) != null ||
+            normalized.contains("v.douyin.com") ||
             normalized.contains("douyin.com/video") ||
             normalized.contains("douyin.com/note") ||
             normalized.contains("douyin.com/user") ||
@@ -371,7 +372,7 @@ class HomeViewModel(
         return text
     }
 
-    private enum class SourcePlatform { DOUYIN, XIAOHONGSHU }
+    private enum class SourcePlatform { DOUYIN, XIAOHONGSHU, TWITTER }
 
     private companion object {
         const val TAG = "HomeViewModel"

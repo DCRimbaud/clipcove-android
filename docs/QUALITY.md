@@ -44,6 +44,7 @@ Test at least once per release on a clean install:
 - Douyin image note and Live Photo
 - Xiaohongshu video with an original stream
 - Xiaohongshu video with only a transcoded stream
+- X/Twitter multi-photo tweet, video with original audio, and silent `animated_gif`
 - Favorites reopen using a source URL
 - Versioned backup export and restore
 - Legacy flat-array backup restore

@@ -43,6 +43,7 @@ shared text or URL
 
 - Douyin mapping lives in `data:douyin`.
 - Xiaohongshu SSR mapping lives in `data:xhs`.
+- X/Twitter syndication mapping lives in `data:twitter`, with an OkHttp adapter in `app`.
 - Python is used only where the Android network stack is insufficient.
 - A successful result always exposes `MediaInfo`; raw JSON never reaches Compose.
 - `VideoCandidate` records source kind, resolution, size, bitrate, and watermark risk.

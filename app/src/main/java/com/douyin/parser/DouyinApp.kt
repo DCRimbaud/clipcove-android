@@ -18,6 +18,7 @@ import com.douyin.data.merger.FfmpegVideoMerger
 import com.douyin.data.merger.VideoMerger
 import com.douyin.data.settings.PrefsSettingsRepository
 import com.douyin.data.settings.SettingsRepository
+import com.douyin.data.twitter.TwitterRepository
 import com.douyin.data.favorites.FavoritesRepository
 import com.douyin.data.favorites.PrefsFavoritesRepository
 import com.douyin.data.transfer.WifiTransferServer
@@ -40,6 +41,7 @@ import org.koin.dsl.module
 val appModule = module {
     single<DouyinRepository> { ChaquopyDouyinRepository() }
     single<XhsRepository> { ChaquopyXhsRepository() }
+    single<TwitterRepository> { OkHttpTwitterRepository() }
     single<DownloadRepository> { AndroidDownloadRepository().also { it.init(androidContext()) } }
     single<HistoryRepository> { PrefsHistoryRepository(androidContext()) }
     single<VideoMerger> { FfmpegVideoMerger() }
@@ -60,15 +62,16 @@ val appModule = module {
 
     viewModel {
         HomeViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            androidApplication()
+            douyinRepo = get(),
+            xhsRepo = get(),
+            twitterRepo = get(),
+            historyRepo = get(),
+            downloadRepo = get(),
+            merger = get(),
+            favoritesRepo = get(),
+            diagnosticsRepo = get(),
+            settingsRepo = get(),
+            app = androidApplication(),
         )
     }
 
@@ -104,6 +107,8 @@ class DouyinApp : PyApplication() {
                     host.endsWith("douyinpic.com") || host.endsWith("douyinstatic.com") ||
                         host.endsWith("douyinvod.com") -> "https://www.douyin.com/"
                     host.endsWith("xhscdn.com") -> "https://www.xiaohongshu.com/"
+                    host.endsWith("twimg.com") || host.endsWith("x.com") ||
+                        host.endsWith("twitter.com") -> "https://x.com/"
                     else -> "https://www.douyin.com/"
                 }
                 val req = chain.request().newBuilder()

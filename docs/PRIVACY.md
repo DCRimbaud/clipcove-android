@@ -17,12 +17,13 @@ The app does not collect contacts, precise location, advertising identifiers, or
 Network requests are made only to support user actions:
 
 - Douyin and Xiaohongshu page/media hosts when parsing or downloading
+- X/Twitter public syndication (`cdn.syndication.twimg.com`) and media hosts (`pbs.twimg.com`, `video.twimg.com`) when parsing or downloading a public status
 - Image and media CDNs when displaying previews
 - GitHub Releases when the user manually taps **Check for updates**
 - GitHub release assets when the user confirms an in-app update download
 - Local WiFi transfer only while the user has enabled it
 
-As with any network request, platform servers and GitHub can observe the device IP address and request metadata. ClipCove does not send history, favorites, or diagnostics to those services.
+As with any network request, platform servers (including X/Twitter and its CDNs) and GitHub can observe the device IP address and request metadata. ClipCove does not send history, favorites, or diagnostics to those services.
 
 ## Diagnostics
 

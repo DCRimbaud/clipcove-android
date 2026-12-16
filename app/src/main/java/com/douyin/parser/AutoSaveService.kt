@@ -114,6 +114,7 @@ class AutoSaveService(
         when (filename.substringAfterLast('.', "mp4")) {
             "mp3" -> "audio/mpeg"
             "jpg", "jpeg" -> "image/jpeg"
+            "png" -> "image/png"
             "webp" -> "image/webp"
             else -> "video/mp4"
         }

@@ -32,7 +32,15 @@ class BackupCodecTest {
                     time = 20,
                     sourceUrl = "https://xhs.link/f",
                     platform = MediaPlatform.XIAOHONGSHU,
-                )
+                ),
+                FavoriteItem(
+                    awemeId = "f2",
+                    title = "Tweet",
+                    cover = "cover2",
+                    time = 30,
+                    sourceUrl = "https://x.com/example/status/123",
+                    platform = MediaPlatform.TWITTER,
+                ),
             ),
             exportedAt = 100,
             appVersion = "1.1.0",
@@ -45,9 +53,11 @@ class BackupCodecTest {
         val payload = BackupCodec.decode(json)
         assertEquals(1, payload.history.size)
         assertEquals("https://xhs.link/h", payload.history.single().sourceUrl)
-        assertEquals(1, payload.favorites.size)
-        assertEquals("https://xhs.link/f", payload.favorites.single().sourceUrl)
-        assertEquals(MediaPlatform.XIAOHONGSHU, payload.favorites.single().platform)
+        assertEquals(2, payload.favorites.size)
+        assertEquals("https://xhs.link/f", payload.favorites[0].sourceUrl)
+        assertEquals(MediaPlatform.XIAOHONGSHU, payload.favorites[0].platform)
+        assertEquals("https://x.com/example/status/123", payload.favorites[1].sourceUrl)
+        assertEquals(MediaPlatform.TWITTER, payload.favorites[1].platform)
     }
 
     /** Ensures legacy flat-array backups remain importable. */

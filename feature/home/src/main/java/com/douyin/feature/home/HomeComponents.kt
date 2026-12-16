@@ -316,7 +316,7 @@ internal fun ResultCard(
                             if (media.coverUrl.isNotBlank()) {
                                 onDownload(
                                     coverDownloadTitle,
-                                    safeFilename("$title-cover", "jpg", fileFallback),
+                                    safeFilename("$title-cover", media.coverExtension, fileFallback),
                                     media.coverUrl,
                                 )
                             }
@@ -889,7 +889,11 @@ private fun ImageTile(
     val fileFallback = stringResource(SharedR.string.media_file_fallback)
     val imageDownloadTitle = stringResource(SharedR.string.media_image_title, title, index + 1)
     val liveDownloadTitle = stringResource(SharedR.string.media_live_title, title, index + 1)
-    val imageFilename = safeFilename("${title}_image${index + 1}", "jpg", fileFallback)
+    val imageFilename = safeFilename(
+        "${title}_image${index + 1}",
+        image.preferredExtension,
+        fileFallback,
+    )
     val liveFilename = safeFilename("${title}_live${index + 1}", "mp4", fileFallback)
     val mergedFilename = safeFilename("${title}_merged${index + 1}", "mp4", fileFallback)
     val downloadOriginal = {
@@ -1029,11 +1033,7 @@ internal fun HistoryCard(item: HistoryItem, onClick: (HistoryItem) -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     DyPill(
-                        text = if (item.sourceUrl.isXiaohongshuSource()) {
-                            stringResource(SharedR.string.platform_xiaohongshu)
-                        } else {
-                            stringResource(SharedR.string.platform_douyin)
-                        },
+                        text = stringResource(item.sourceUrl.historyPlatformLabelRes()),
                         color = if (item.sourceUrl.isXiaohongshuSource()) DyRed else DyCyan,
                     )
                     Spacer(Modifier.width(7.dp))
@@ -1407,8 +1407,26 @@ private fun safeFilename(title: String, ext: String, fallback: String): String {
 private fun MediaPlatform.labelRes(): Int = when (this) {
     MediaPlatform.DOUYIN -> SharedR.string.platform_douyin
     MediaPlatform.XIAOHONGSHU -> SharedR.string.platform_xiaohongshu
+    MediaPlatform.TWITTER -> SharedR.string.platform_twitter
 }
 
 /** Detects Xiaohongshu links without coupling the UI to parser internals. */
 private fun String.isXiaohongshuSource(): Boolean =
     contains("xiaohongshu", ignoreCase = true) || contains("xhslink", ignoreCase = true)
+
+/** Detects X/Twitter links without false positives from unrelated host suffixes. */
+private fun String.isTwitterSource(): Boolean {
+    val host = substringAfter("://", "")
+        .substringBefore('/')
+        .substringBefore(':')
+        .lowercase()
+    return host == "x.com" || host.endsWith(".x.com") ||
+        host == "twitter.com" || host.endsWith(".twitter.com")
+}
+
+/** Resolves the platform label stored implicitly by legacy history entries. */
+private fun String.historyPlatformLabelRes(): Int = when {
+    isXiaohongshuSource() -> SharedR.string.platform_xiaohongshu
+    isTwitterSource() -> SharedR.string.platform_twitter
+    else -> SharedR.string.platform_douyin
+}

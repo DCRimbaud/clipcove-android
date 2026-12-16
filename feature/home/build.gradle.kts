@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":data:settings"))
     implementation(project(":data:favorites"))
     implementation(project(":data:xhs"))
+    implementation(project(":data:twitter"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

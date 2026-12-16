@@ -22,6 +22,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -337,6 +339,7 @@ private fun LoadingPanel() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ParsePanel(
     input: String,
@@ -346,19 +349,23 @@ private fun ParsePanel(
     loading: Boolean,
 ) {
     DyPanel(contentPadding = 16.dp) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 stringResource(SharedR.string.home_link_section),
                 style = MaterialTheme.typography.titleMedium,
                 color = DyText,
             )
-            Spacer(Modifier.weight(1f))
-            DyPill(stringResource(SharedR.string.platform_douyin), DyCyan)
-            DyPill(stringResource(SharedR.string.platform_xiaohongshu), DyRed)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DyPill(stringResource(SharedR.string.platform_douyin), DyCyan)
+                DyPill(stringResource(SharedR.string.platform_xiaohongshu), DyRed)
+                DyPill(stringResource(SharedR.string.platform_twitter), DyCyan)
+            }
         }
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
@@ -542,6 +549,7 @@ private fun ParseFailureType.localizedMessageRes(): Int = when (this) {
     ParseFailureType.NETWORK -> SharedR.string.parse_error_network
     ParseFailureType.RISK_CONTROL -> SharedR.string.parse_error_risk_control
     ParseFailureType.CONTENT_UNAVAILABLE -> SharedR.string.parse_error_content_unavailable
+    ParseFailureType.NO_MEDIA -> SharedR.string.parse_error_no_media
     ParseFailureType.RESPONSE_CHANGED -> SharedR.string.parse_error_response_changed
     ParseFailureType.UNKNOWN -> SharedR.string.parse_error_unknown
 }

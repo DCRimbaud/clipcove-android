@@ -11,6 +11,7 @@ package com.douyin.core.model
 enum class MediaPlatform {
     DOUYIN,
     XIAOHONGSHU,
+    TWITTER,
 }
 
 /**
@@ -84,6 +85,9 @@ data class MediaImage(
 ) {
     /** Uses the original variant only when it is present and non-blank. */
     val preferredUrl: String get() = originalUrl.ifBlank { url }
+
+    /** File extension derived from the preferred URL, normalized for Android MIME handling. */
+    val preferredExtension: String get() = extensionFromUrl(preferredUrl)
 }
 
 /**
@@ -123,9 +127,23 @@ data class MediaInfo(
     val hasImages: Boolean get() = images.isNotEmpty()
     /** True when a soundtrack URL is available. */
     val hasMusic: Boolean get() = musicUrl.isNotBlank()
+    /** File extension derived from the cover URL, normalized for public Downloads copies. */
+    val coverExtension: String get() = extensionFromUrl(coverUrl)
 
     /** Prefers an original stream, then falls back to the first declared candidate. */
     val preferredVideoCandidate: VideoCandidate?
         get() = videoCandidates.firstOrNull { it.sourceKind == VideoSourceKind.ORIGINAL }
             ?: videoCandidates.firstOrNull()
+}
+
+/** Extracts a safe image extension from a media URL without trusting query data. */
+private fun extensionFromUrl(url: String): String {
+    val filename = url.substringBefore('?')
+        .substringBefore('#')
+        .substringAfterLast('/')
+    return when (filename.substringAfterLast('.', "").lowercase()) {
+        "png" -> "png"
+        "webp" -> "webp"
+        else -> "jpg"
+    }
 }

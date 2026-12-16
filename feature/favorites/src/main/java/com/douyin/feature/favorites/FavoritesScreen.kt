@@ -230,9 +230,8 @@ private fun FavoriteCard(
     onCopyLink: () -> Unit,
     onClick: () -> Unit,
 ) {
-    val isXhs = item.platform == MediaPlatform.XIAOHONGSHU ||
-        item.awemeId.matches(Regex("""(?i)[a-f0-9]{24}"""))
-    val platformColor = if (isXhs) DyRed else DyCyan
+    val platform = item.resolvedPlatform()
+    val platformColor = if (platform == MediaPlatform.XIAOHONGSHU) DyRed else DyCyan
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -280,10 +279,10 @@ private fun FavoriteCard(
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     DyPill(
-                        if (isXhs) {
-                            stringResource(SharedR.string.platform_xiaohongshu)
-                        } else {
-                            stringResource(SharedR.string.platform_douyin)
+                        when (platform) {
+                            MediaPlatform.DOUYIN -> stringResource(SharedR.string.platform_douyin)
+                            MediaPlatform.XIAOHONGSHU -> stringResource(SharedR.string.platform_xiaohongshu)
+                            MediaPlatform.TWITTER -> stringResource(SharedR.string.platform_twitter)
                         },
                         platformColor,
                     )
@@ -316,13 +315,16 @@ private fun FavoriteCard(
 }
 
 private fun copyFavoriteLink(context: Context, item: FavoriteItem) {
-    val fallback = when {
-        item.platform == MediaPlatform.XIAOHONGSHU ||
-            item.awemeId.matches(Regex("""(?i)[a-f0-9]{24}""")) ->
+    val platform = item.resolvedPlatform()
+    val fallback = when (platform) {
+        MediaPlatform.XIAOHONGSHU ->
             "https://www.xiaohongshu.com/explore/${item.awemeId}"
-        item.awemeId.matches(Regex("""\d{15,20}""")) ->
-            "https://www.douyin.com/video/${item.awemeId}"
-        else -> item.awemeId
+        MediaPlatform.TWITTER ->
+            "https://x.com/i/status/${item.awemeId}"
+        MediaPlatform.DOUYIN ->
+            item.awemeId.takeIf { it.matches(Regex("""\d{15,20}""")) }
+                ?.let { "https://www.douyin.com/video/$it" }
+                ?: item.awemeId
     }
     val link = item.sourceUrl.ifBlank { fallback }
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -332,4 +334,24 @@ private fun copyFavoriteLink(context: Context, item: FavoriteItem) {
         context.getString(SharedR.string.favorites_link_copied),
         Toast.LENGTH_SHORT,
     ).show()
+}
+
+/** Resolves the stored platform and falls back for legacy favorites without a platform field. */
+private fun FavoriteItem.resolvedPlatform(): MediaPlatform {
+    platform?.let { return it }
+    val source = sourceUrl.lowercase()
+    val host = source.substringAfter("://", "")
+        .substringBefore('/')
+        .substringBefore(':')
+    return when {
+        host == "x.com" || host.endsWith(".x.com") ||
+            host == "twitter.com" || host.endsWith(".twitter.com") ->
+            MediaPlatform.TWITTER
+        source.contains("xiaohongshu.com") ||
+            source.contains("xhslink.com") ||
+            source.contains("xhslink.cn") ||
+            awemeId.matches(Regex("""(?i)[a-f0-9]{24}""")) ->
+            MediaPlatform.XIAOHONGSHU
+        else -> MediaPlatform.DOUYIN
+    }
 }

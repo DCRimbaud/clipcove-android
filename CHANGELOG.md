@@ -2,6 +2,27 @@
 
 All notable changes to ClipCove are documented here.
 
+## [1.5.0] - 2026-12-16
+
+### Added
+
+- Public X (Twitter) status parsing for `x.com`, `twitter.com`, mobile links, and `/i/web/status/` URLs.
+- X multi-photo galleries with original-size image downloads and preserved JPG/PNG extensions.
+- X video quality selection from MP4 variants, ordered by bitrate and resolution, with original audio retained in the downloaded MP4.
+- X `animated_gif` support mapped to the existing Live Photo/animated-media workflow as poster image plus silent MP4 loop.
+- X author metadata, captions, counters, hashtags, canonical share links, local history/favorites, PNG MIME handling, and dedicated no-media failure copy.
+
+### Changed
+
+- Added the `data:twitter` parser module and an app-layer OkHttp syndication adapter with retryable network and risk-control classification.
+- Download and image-loading requests now send the appropriate X/Twitter referer for `twimg.com` assets.
+- Version name set to `1.5.0` (`versionCode` 29).
+
+### Notes
+
+- X `animated_gif` media is a silent MP4 loop; real video tweets keep their original audio track.
+- Only public statuses exposed by the public syndication endpoint are supported. Protected, login-only, age-gated, or removed posts return typed unavailable/no-media failures.
+
 ## [1.4.3] - 2026-12-16
 
 ### Changed

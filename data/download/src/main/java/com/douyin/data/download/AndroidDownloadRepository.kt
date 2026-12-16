@@ -436,6 +436,9 @@ class AndroidDownloadRepository : DownloadRepository {
     private fun refererFor(url: String): String {
         return when {
             url.contains("xhscdn.com") -> "https://www.xiaohongshu.com/"
+            url.contains("twimg.com") ||
+                url.contains("twitter.com") ||
+                url.contains("x.com") -> "https://x.com/"
             else -> "https://www.douyin.com/"
         }
     }

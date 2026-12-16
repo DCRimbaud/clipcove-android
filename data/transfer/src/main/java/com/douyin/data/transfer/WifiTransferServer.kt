@@ -193,6 +193,7 @@ class WifiTransferServer(private val context: Context) {
         val mime = when (name.substringAfterLast('.', "mp4")) {
             "mp3" -> "audio/mpeg"
             "jpg", "jpeg" -> "image/jpeg"
+            "png" -> "image/png"
             "webp" -> "image/webp"
             "json" -> "application/json"
             else -> "video/mp4"

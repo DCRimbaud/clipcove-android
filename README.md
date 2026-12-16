@@ -4,13 +4,14 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/DCRimbaud/clipcove-android?include_prereleases)](https://github.com/DCRimbaud/clipcove-android/releases)
 
-ClipCove is a local-first Android media downloader for **Douyin** and **Xiaohongshu**. Paste a share link and save public videos, image galleries, audio, and Live Photos directly to your device. There is no backend service: history, favorites, settings, and download tasks stay on the phone.
+ClipCove is a local-first Android media downloader for **Douyin**, **Xiaohongshu**, and **X (Twitter)**. Paste a share link and save public videos, image galleries, audio, and animated media directly to your device. There is no backend service: history, favorites, settings, and download tasks stay on the phone.
 
 > ClipCove is not affiliated with Douyin, ByteDance, or Xiaohongshu. Only download content you have the right to save, and follow local law and platform terms.
 
 ## Features
 
-- Douyin and Xiaohongshu share text, short links, full links, and raw IDs
+- Douyin, Xiaohongshu, and X (Twitter) share text and status links
+- X multi-photo galleries, highest-quality MP4 video choices with original audio, and silent `animated_gif` loops
 - Video, original gallery image, audio, and Live Photo downloads
 - Xiaohongshu original-file priority via `originVideoKey`, with transparent transcoded fallback metadata
 - Download-quality selection with resolution, size, bitrate, and watermark-risk labels
@@ -58,6 +59,7 @@ core/
 data/
   douyin/              Douyin parser port and JSON mapper
   xhs/                 Xiaohongshu parser port and SSR mapper
+  twitter/             X/Twitter status port and syndication mapper
   download/            Download task state machine
   history/             Local history
   favorites/           Local favorites
@@ -134,6 +136,7 @@ Versions before `1.0.2` used a different package ID. Uninstall the old test buil
 - Douyin and Xiaohongshu APIs, anti-bot checks, and SSR data structures change frequently.
 - Xiaohongshu `xsec_token` values expire, so old share links must be copied again.
 - Anonymous parsing may hit rate limits or verification challenges.
+- X/Twitter support only covers public statuses available through the public syndication endpoint; protected, login-only, age-gated, or removed posts are unavailable. X's `animated_gif` media is a silent MP4 loop, while real videos retain their original audio.
 - In-app updates require a network that can reach GitHub directly, such as a VPN connection where GitHub is otherwise blocked.
 - Current GitHub release artifacts use debug signing. Configure your own release keystore before production distribution.
 - Android always displays a final system installation confirmation; ordinary apps cannot silently install updates.

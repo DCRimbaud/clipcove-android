@@ -16,6 +16,7 @@
 
     <string name="platform_douyin">Douyin</string>
     <string name="platform_xiaohongshu">Xiaohongshu</string>
+    <string name="platform_twitter">X (Twitter)</string>
     <string name="unit_items">Items: %1$d</string>
 
     <string name="action_cancel">Cancel</string>
@@ -76,6 +77,7 @@
     <string name="parse_error_network">The network request failed. Check your connection and try again.</string>
     <string name="parse_error_risk_control">The platform temporarily limited access. Wait a moment and try again.</string>
     <string name="parse_error_content_unavailable">The post is unavailable, private, or has been removed.</string>
+    <string name="parse_error_no_media">This post has no downloadable image or video.</string>
     <string name="parse_error_response_changed">The platform response changed. Try again later or update ClipCove.</string>
     <string name="parse_error_unknown">Parsing failed. Please try again later.</string>
 
@@ -226,7 +228,7 @@
     <string name="settings_view_release_description">Read update details or download manually on GitHub</string>
     <string name="settings_about_title">About ClipCove</string>
     <string name="settings_on_device_badge">On-device</string>
-    <string name="settings_about_description">Parse Douyin and Xiaohongshu links, prioritize original streams, show quality sources, download galleries and audio, save favorites locally, and transfer files over LAN. For personal learning only; please respect copyright and platform terms.</string>
+    <string name="settings_about_description">Parse Douyin, Xiaohongshu, and X (Twitter) links, prioritize original streams, show quality sources, download galleries, audio, and animated media, save favorites locally, and transfer files over LAN. For personal learning only; please respect copyright and platform terms.</string>
     <string name="settings_changelog_title">View changelog</string>
     <string name="settings_changelog_description">See a short summary of this version’s changes</string>
     <string name="settings_all_local">All parsing happens on this device</string>

@@ -8,11 +8,11 @@ plugins {
 
 // Stable releases use 1.x.x; reserve 2.x.x for a major architecture change.
 val versionMajor = 1
-val versionMinor = 4
-val versionPatch = 3
+val versionMinor = 5
+val versionPatch = 0
 val versionSuffix = ""
 val appVersionName = "$versionMajor.$versionMinor.$versionPatch$versionSuffix"
-val appVersionCode = 28
+val appVersionCode = 29
 val requestedAbis = providers.gradleProperty("clipcoveAbis")
     .orNull
     ?.split(',')
@@ -112,6 +112,7 @@ dependencies {
     implementation(project(":data:favorites"))
     implementation(project(":data:transfer"))
     implementation(project(":data:xhs"))
+    implementation(project(":data:twitter"))
     implementation(project(":data:update"))
     implementation(project(":feature:home"))
     implementation(project(":feature:downloads"))
@@ -129,6 +130,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)

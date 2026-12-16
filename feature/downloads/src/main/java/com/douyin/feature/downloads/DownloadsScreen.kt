@@ -731,6 +731,7 @@ private fun queryMediaStoreDownload(context: Context, filename: String): Uri? {
 private fun guessMime(filename: String): String = when (filename.substringAfterLast('.', "mp4")) {
     "mp3" -> "audio/mpeg"
     "jpg", "jpeg" -> "image/jpeg"
+    "png" -> "image/png"
     "webp" -> "image/webp"
     else -> "video/mp4"
 }

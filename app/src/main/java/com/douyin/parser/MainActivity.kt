@@ -250,10 +250,10 @@ private fun DyNavHost(
                     onShareResult = {
                         result?.let { media ->
                             val platformName = context.getString(
-                                if (media.platform == MediaPlatform.XIAOHONGSHU) {
-                                    SharedR.string.platform_xiaohongshu
-                                } else {
-                                    SharedR.string.platform_douyin
+                                when (media.platform) {
+                                    MediaPlatform.DOUYIN -> SharedR.string.platform_douyin
+                                    MediaPlatform.XIAOHONGSHU -> SharedR.string.platform_xiaohongshu
+                                    MediaPlatform.TWITTER -> SharedR.string.platform_twitter
                                 },
                             )
                             val text = buildString {
@@ -278,10 +278,11 @@ private fun DyNavHost(
                     val target = item.sourceUrl.ifBlank {
                         val isXhs = item.platform == MediaPlatform.XIAOHONGSHU ||
                             item.awemeId.matches(Regex("""(?i)[a-f0-9]{24}"""))
-                        if (isXhs) {
-                            "https://www.xiaohongshu.com/explore/${item.awemeId}"
-                        } else {
-                            item.awemeId
+                        when {
+                            isXhs -> "https://www.xiaohongshu.com/explore/${item.awemeId}"
+                            item.platform == MediaPlatform.TWITTER ->
+                                "https://x.com/i/status/${item.awemeId}"
+                            else -> item.awemeId
                         }
                     }
                     vm.onInputChange(target)
