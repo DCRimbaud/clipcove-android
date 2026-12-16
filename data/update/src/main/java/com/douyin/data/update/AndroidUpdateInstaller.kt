@@ -3,7 +3,7 @@
  * Copyright (c) 2026 DCRimbaud
  * Author: DCRimbaud
  *
- * Downloads release assets directly from GitHub, verifies them, and opens Android's installer.
+ * Downloads resumable GitHub updates in the app scope, verifies them, and opens Android's installer.
  */
 package com.douyin.data.update
 
@@ -16,15 +16,21 @@ import android.os.Build
 import android.os.StatFs
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /** Downloads a published APK directly from GitHub, verifies it, and opens Android's installer. */
@@ -35,6 +41,9 @@ class AndroidUpdateInstaller(
 ) : UpdateInstaller {
 
     private val appContext = context.applicationContext
+    private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val activeJobs = ConcurrentHashMap<String, Deferred<InstallResult>>()
+    private val liveProgress = MutableStateFlow<UpdateDownloadProgress?>(null)
 
     private val checksumClient by lazy {
         client.newBuilder()
@@ -46,51 +55,104 @@ class AndroidUpdateInstaller(
 
     override suspend fun downloadAndInstall(
         release: AppRelease,
-        onProgress: (Int) -> Unit,
-    ): InstallResult = withContext(Dispatchers.IO) {
+        onProgress: (UpdateDownloadProgress) -> Unit,
+    ): InstallResult {
+        val key = release.tagName
+        val deferred = synchronized(activeJobs) {
+            activeJobs[key] ?: downloadScope.async(start = CoroutineStart.LAZY) {
+                performDownloadAndInstall(release) { snapshot ->
+                    liveProgress.value = snapshot
+                }
+            }.also { job ->
+                activeJobs[key] = job
+                job.invokeOnCompletion {
+                    synchronized(activeJobs) {
+                        if (activeJobs.remove(key, job)) {
+                            liveProgress.value = null
+                        }
+                    }
+                }
+                job.start()
+            }
+        }
+        val collector = downloadScope.launch {
+            liveProgress.filterNotNull().collect { onProgress(it) }
+        }
+        return try {
+            deferred.await()
+        } finally {
+            collector.cancel()
+        }
+    }
+
+    private suspend fun performDownloadAndInstall(
+        release: AppRelease,
+        onProgress: (UpdateDownloadProgress) -> Unit,
+    ): InstallResult {
         if (!canRequestInstall()) {
             openInstallPermissionSettings()
-            return@withContext InstallResult.PermissionRequired
+            return InstallResult.PermissionRequired
         }
 
         val apkAsset = UpdateAssetSelector.selectApk(release.assets, Build.SUPPORTED_ABIS.toList())
             ?: throw UpdateException("该版本没有适用于当前设备的安装包，请打开 GitHub 发布页手动下载")
         val checksumAsset = UpdateAssetSelector.checksumFor(release.assets, apkAsset)
             ?: throw UpdateException("该版本缺少对应安装包的校验文件，请打开 GitHub 发布页手动下载")
-        val expectedHash = fetchChecksum(checksumAsset)
-            ?: throw UpdateException("更新包校验文件无效，请稍后重试")
+        val expectedHash = try {
+            fetchChecksum(checksumAsset)
+        } catch (error: Exception) {
+            throw UpdateException("无法从 GitHub 获取更新校验文件，请确认 VPN 或网络后重试")
+                .apply { initCause(error) }
+        } ?: throw UpdateException("更新包校验文件无效，请稍后重试")
 
         val updateDir = File(appContext.cacheDir, "updates").apply { mkdirs() }
         val apkFile = File(updateDir, safeApkName(release.tagName))
         val partFile = File(updateDir, apkFile.name + ".part")
-        cleanupOldUpdates(updateDir, setOf(apkFile.name, partFile.name))
-        ensureStorageAvailable(updateDir, apkAsset.sizeBytes, partFile.length())
+        val segmentsDir = File(updateDir, apkFile.name + ".parts")
+        cleanupOldUpdates(updateDir, setOf(apkFile.name, partFile.name, segmentsDir.name))
+        ensureStorageAvailable(
+            directory = updateDir,
+            expectedBytes = apkAsset.sizeBytes,
+            existingBytes = existingDownloadedBytes(partFile, segmentsDir),
+        )
 
-        val reusable = apkFile.isFile && apkFile.length() > 0 &&
-            (apkAsset.sizeBytes <= 0 || apkFile.length() == apkAsset.sizeBytes)
+        val reusable = apkFile.isFile && apkFile.length() > 0L &&
+            (apkAsset.sizeBytes <= 0L || apkFile.length() == apkAsset.sizeBytes) &&
+            UpdatePackageVerifier.sha256(apkFile) == expectedHash
         if (reusable) {
-            onProgress(100)
+            onProgress(
+                UpdateDownloadProgress(
+                    percent = 100,
+                    downloadedBytes = apkFile.length(),
+                    totalBytes = apkAsset.sizeBytes,
+                    bytesPerSecond = 0L,
+                )
+            )
         } else {
-            downloadAsset(
+            apkFile.delete()
+            SegmentedUpdateDownloader(client).download(
                 asset = apkAsset,
+                expectedHash = expectedHash,
                 destination = apkFile,
                 partFile = partFile,
+                segmentsDir = segmentsDir,
                 onProgress = onProgress,
             )
         }
 
-        if (apkAsset.sizeBytes > 0 && apkFile.length() != apkAsset.sizeBytes) {
+        if (apkAsset.sizeBytes > 0L && apkFile.length() != apkAsset.sizeBytes) {
             apkFile.delete()
             throw UpdateException("下载文件不完整，请重试")
         }
         if (UpdatePackageVerifier.sha256(apkFile) != expectedHash) {
             apkFile.delete()
             partFile.delete()
+            segmentsDir.deleteRecursively()
             throw UpdateException("更新包 SHA-256 校验失败，请重试")
         }
 
         validateApkPackage(apkFile, release)
-        openInstaller(apkFile)
+        return openInstaller(apkFile)
     }
 
     private fun canRequestInstall(): Boolean =
@@ -105,9 +167,13 @@ class AndroidUpdateInstaller(
         appContext.startActivity(intent)
     }
 
-    private fun ensureStorageAvailable(directory: File, expectedBytes: Long, existingPartBytes: Long) {
-        if (expectedBytes <= 0) return
-        val remaining = (expectedBytes - existingPartBytes).coerceAtLeast(0)
+    private fun ensureStorageAvailable(
+        directory: File,
+        expectedBytes: Long,
+        existingBytes: Long,
+    ) {
+        if (expectedBytes <= 0L) return
+        val remaining = (expectedBytes - existingBytes).coerceAtLeast(0L)
         val reserve = 16L * 1024L * 1024L
         val available = StatFs(directory.absolutePath).availableBytes
         if (available < remaining + reserve) {
@@ -115,9 +181,18 @@ class AndroidUpdateInstaller(
         }
     }
 
+    private fun existingDownloadedBytes(partFile: File, segmentsDir: File): Long {
+        val direct = if (partFile.isFile) partFile.length() else 0L
+        val segments = segmentsDir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("seg-") }
+            ?.sumOf { it.length() }
+            ?: 0L
+        return maxOf(direct, segments)
+    }
+
     private fun cleanupOldUpdates(directory: File, keepNames: Set<String>) {
         directory.listFiles()?.forEach { file ->
-            if (file.isFile && file.name !in keepNames) file.delete()
+            if (file.name !in keepNames) file.deleteRecursively()
         }
     }
 
@@ -132,113 +207,6 @@ class AndroidUpdateInstaller(
             val text = response.body?.string().orEmpty()
             UpdatePackageVerifier.parseExpectedSha256(text)
         }
-    }
-
-    private suspend fun downloadAsset(
-        asset: ReleaseAsset,
-        destination: File,
-        partFile: File,
-        onProgress: (Int) -> Unit,
-    ) {
-        var attempt = 0
-        var lastError: Exception? = null
-        while (attempt <= MAX_DIRECT_RETRIES) {
-            try {
-                downloadAttempt(asset, destination, partFile, onProgress)
-                return
-            } catch (error: Exception) {
-                lastError = error
-                if (attempt >= MAX_DIRECT_RETRIES || !isRetryable(error)) break
-                attempt++
-                delay(1_000L * attempt)
-            }
-        }
-        val failure = UpdateException("无法从 GitHub 直接下载更新，请确认 VPN 或网络后重试")
-        lastError?.let(failure::initCause)
-        throw failure
-    }
-
-    private fun downloadAttempt(
-        asset: ReleaseAsset,
-        destination: File,
-        partFile: File,
-        onProgress: (Int) -> Unit,
-    ) {
-        val startBytes = partFile.length()
-        val request = Request.Builder()
-            .url(asset.downloadUrl)
-            .header("User-Agent", USER_AGENT)
-            .apply { if (startBytes > 0) header("Range", "bytes=$startBytes-") }
-            .get()
-            .build()
-
-        client.newCall(request).execute().use { response ->
-            if (response.code == 416) {
-                if (asset.sizeBytes > 0 && startBytes == asset.sizeBytes) {
-                    movePartToDestination(partFile, destination)
-                    onProgress(100)
-                    return
-                }
-                partFile.delete()
-                throw HttpStatusException(416)
-            }
-            if (!response.isSuccessful) throw HttpStatusException(response.code)
-            val body = response.body ?: throw IOException("Empty response body")
-            val resuming = response.code == 206 && startBytes > 0
-            if (!resuming) partFile.delete()
-
-            val total = asset.sizeBytes.takeIf { it > 0 }
-                ?: parseTotalBytes(response.header("Content-Range"))
-                ?: body.contentLength().takeIf { it > 0 }
-                ?: 0L
-            var downloaded = if (resuming) startBytes else 0L
-            var lastProgress = -1
-
-            FileOutputStream(partFile, resuming).use { output ->
-                body.byteStream().use { input ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        if (total > 0) {
-                            val progress = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
-                            if (progress != lastProgress) {
-                                lastProgress = progress
-                                onProgress(progress)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        movePartToDestination(partFile, destination)
-        onProgress(100)
-    }
-
-    private fun movePartToDestination(partFile: File, destination: File) {
-        if (destination.exists()) destination.delete()
-        if (!partFile.renameTo(destination)) {
-            partFile.copyTo(destination, overwrite = true)
-            partFile.delete()
-        }
-    }
-
-    private fun parseTotalBytes(contentRange: String?): Long? {
-        if (contentRange.isNullOrBlank()) return null
-        return Regex("""bytes\s+\d+-\d+/(\d+)""")
-            .find(contentRange)
-            ?.groupValues
-            ?.getOrNull(1)
-            ?.toLongOrNull()
-    }
-
-    private fun isRetryable(error: Exception): Boolean = when (error) {
-        is HttpStatusException -> error.code >= 500 || error.code == 408 || error.code == 429
-        is IOException -> true
-        else -> false
     }
 
     private fun validateApkPackage(apkFile: File, release: AppRelease) {
@@ -331,7 +299,6 @@ class AndroidUpdateInstaller(
     private class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
     private companion object {
-        const val MAX_DIRECT_RETRIES = 2
         const val USER_AGENT = "ClipCove-Android-Updater"
 
         /** Creates the long-lived client used for checksum and APK streaming. */

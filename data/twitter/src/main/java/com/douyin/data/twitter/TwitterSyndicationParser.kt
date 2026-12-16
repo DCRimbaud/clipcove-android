@@ -55,9 +55,13 @@ object TwitterSyndicationParser {
                 it.message,
             )
         }
-        if (root.length() == 0 ||
-            root.optString("__typename") in setOf("TweetTombstone", "TweetUnavailable")
-        ) {
+        if (root.optString("__typename") in setOf("TweetTombstone", "TweetUnavailable")) {
+            return failure(
+                ParseFailureType.AUTH_REQUIRED,
+                "这条推文需要登录、确认年龄或当前账号无权访问",
+            )
+        }
+        if (root.length() == 0) {
             return failure(
                 ParseFailureType.CONTENT_UNAVAILABLE,
                 "推文不存在、受保护或当前不可见",

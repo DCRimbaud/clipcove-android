@@ -283,6 +283,18 @@ class TwitterSyndicationParserTest {
         assertFalse(failure.error.isRetryable)
     }
 
+    /** Ensures restricted statuses return an explicit login-required failure. */
+    @Test
+    fun `reports tombstone as auth required`() {
+        val failure = TwitterSyndicationParser.parse(
+            """{"__typename":"TweetTombstone","tombstone":{}}""",
+            url(),
+        ) as ParseResult.Failure
+
+        assertEquals(ParseFailureType.AUTH_REQUIRED, failure.error.type)
+        assertFalse(failure.error.isRetryable)
+    }
+
     /** Ensures text-only tweets return a dedicated non-retryable no-media failure. */
     @Test
     fun `returns no media for text only tweet`() {

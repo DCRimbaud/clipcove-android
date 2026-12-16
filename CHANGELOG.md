@@ -2,6 +2,23 @@
 
 All notable changes to ClipCove are documented here.
 
+## [1.5.1] - 2026-12-16
+
+### Improved
+
+- GitHub in-app updates now split large APKs into four deterministic Range segments downloaded concurrently with independent connection pools.
+- Completed segment files persist in app cache, so VPN route changes, network interruptions, leaving Settings, and process restarts resume from completed bytes instead of starting over.
+- Update jobs now run in the app scope instead of being cancelled with the Settings screen, and the UI shows live speed plus downloaded/total bytes.
+- Servers that ignore Range safely fall back to the resumable direct single-stream path.
+
+### Fixed
+
+- X/Twitter `TweetTombstone`, HTTP 401, and HTTP 403 responses now map to a dedicated `AUTH_REQUIRED` failure instead of a generic unavailable response.
+
+### Changed
+
+- Version name set to `1.5.1` (`versionCode` 30).
+
 ## [1.5.0] - 2026-12-16
 
 ### Added

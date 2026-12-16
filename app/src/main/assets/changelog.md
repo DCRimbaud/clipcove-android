@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- In-app updates now use four parallel GitHub Range segments for faster downloads, with live speed and downloaded/total size shown in Settings.
+- Partial segment progress is kept across VPN switches, network errors, leaving the screen, and app restarts; unsupported Range servers fall back to a resumable single stream.
+- Restricted X/Twitter posts now report a clear login/permission-required message instead of a generic parse failure.
+
 ## 1.5.0
 
 - Added X (Twitter) support for public video tweets, multi-photo galleries, and animated GIFs.

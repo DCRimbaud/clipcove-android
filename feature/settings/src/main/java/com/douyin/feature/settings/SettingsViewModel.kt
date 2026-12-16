@@ -36,7 +36,13 @@ sealed interface UpdateUiState {
     /** A newer release is available and can be installed. */
     data class Available(val release: AppRelease) : UpdateUiState
     /** An APK is being downloaded directly from GitHub. */
-    data class Downloading(val release: AppRelease, val progress: Int) : UpdateUiState
+    data class Downloading(
+        val release: AppRelease,
+        val progress: Int,
+        val downloadedBytes: Long = 0L,
+        val totalBytes: Long = 0L,
+        val bytesPerSecond: Long = 0L,
+    ) : UpdateUiState
     /** Android's unknown-source permission must be granted before downloading. */
     data class PermissionRequired(val release: AppRelease) : UpdateUiState
     /** The verified package was handed to Android's installer. */
@@ -222,9 +228,15 @@ class SettingsViewModel(
             try {
                 val result = updateInstaller.downloadAndInstall(
                     release = release,
-                ) { progress ->
-                    if (progress < 100) {
-                        _updateState.value = UpdateUiState.Downloading(release, progress)
+                ) { snapshot ->
+                    if (snapshot.percent < 100) {
+                        _updateState.value = UpdateUiState.Downloading(
+                            release = release,
+                            progress = snapshot.percent,
+                            downloadedBytes = snapshot.downloadedBytes,
+                            totalBytes = snapshot.totalBytes,
+                            bytesPerSecond = snapshot.bytesPerSecond,
+                        )
                     }
                 }
                 _updateState.value = when (result) {

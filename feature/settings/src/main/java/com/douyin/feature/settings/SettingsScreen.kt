@@ -712,7 +712,19 @@ private fun updateActionDescription(state: UpdateUiState): String = when (state)
         }
         stringResource(SharedR.string.update_description_available, sizeHint)
     }
-    is UpdateUiState.Downloading -> stringResource(SharedR.string.update_description_downloading)
+    is UpdateUiState.Downloading -> if (
+        state.totalBytes > 0L && state.bytesPerSecond > 0L
+    ) {
+        stringResource(
+            SharedR.string.update_description_downloading_progress,
+            state.progress,
+            formatUpdateSpeed(state.bytesPerSecond),
+            formatUpdateSize(state.downloadedBytes),
+            formatUpdateSize(state.totalBytes),
+        )
+    } else {
+        stringResource(SharedR.string.update_description_downloading)
+    }
     is UpdateUiState.PermissionRequired -> stringResource(SharedR.string.update_description_permission)
     is UpdateUiState.InstallReady -> stringResource(SharedR.string.update_description_installer)
     is UpdateUiState.Failed -> if (state.release != null) {
@@ -726,6 +738,12 @@ private fun formatUpdateSize(bytes: Long): String = when {
     bytes >= 1024L * 1024L -> "%.1f MB".format(bytes / (1024.0 * 1024.0))
     bytes >= 1024L -> "%.0f KB".format(bytes / 1024.0)
     else -> "$bytes B"
+}
+
+private fun formatUpdateSpeed(bytesPerSecond: Long): String = when {
+    bytesPerSecond >= 1024L * 1024L -> "%.1f MB/s".format(bytesPerSecond / (1024.0 * 1024.0))
+    bytesPerSecond >= 1024L -> "%.0f KB/s".format(bytesPerSecond / 1024.0)
+    else -> "$bytesPerSecond B/s"
 }
 
 private fun openReleasePage(context: Context, url: String) {

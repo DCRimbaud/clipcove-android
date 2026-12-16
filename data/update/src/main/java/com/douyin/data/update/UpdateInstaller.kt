@@ -15,10 +15,18 @@ sealed interface InstallResult {
     data object PermissionRequired : InstallResult
 }
 
+/** Live progress snapshot for one authenticated update download. */
+data class UpdateDownloadProgress(
+    val percent: Int,
+    val downloadedBytes: Long,
+    val totalBytes: Long,
+    val bytesPerSecond: Long,
+)
+
 /** Port that downloads, verifies, and opens Android update packages. */
 interface UpdateInstaller {
     suspend fun downloadAndInstall(
         release: AppRelease,
-        onProgress: (Int) -> Unit,
+        onProgress: (UpdateDownloadProgress) -> Unit,
     ): InstallResult
 }

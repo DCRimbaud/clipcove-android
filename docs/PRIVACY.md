@@ -7,6 +7,7 @@ ClipCove is local-first. The project does not operate a server, analytics servic
 - Parse history and favorites, including the source URL needed for re-resolution
 - App settings and download task metadata
 - Downloaded files in app-private storage
+- Temporary update APK segments in app cache, removed after assembly
 - Optional copies in the public Downloads collection
 - Up to 50 sanitized parser diagnostic entries
 
@@ -37,7 +38,7 @@ Diagnostics are bounded and can be cleared from Settings. Sanitization is best-e
 
 ## In-App Updates
 
-When the user chooses to install an available update, ClipCove connects directly to public GitHub hosts for release metadata, the selected checksum, and the APK. It does not route update traffic through third-party mirrors or probe alternate download routes. GitHub can observe request metadata such as the device IP address. The downloaded package must still pass SHA-256, package, version, and signing-certificate verification. It verifies the file size, SHA-256 checksum, package name, version code, version name, and signing certificate before opening Android's package installer. Android requires the user to grant install permission and confirm the final installation step.
+When the user chooses to install an available update, ClipCove connects directly to public GitHub hosts for release metadata, the selected checksum, and the APK. It does not route update traffic through third-party mirrors or probe alternate download routes. Large updates may open four parallel GitHub Range connections for the same public asset; incomplete ranges remain in app cache until the next retry or successful assembly. GitHub can observe request metadata such as the device IP address. The downloaded package must still pass SHA-256, package, version, and signing-certificate verification. It verifies the file size, SHA-256 checksum, package name, version code, version name, and signing certificate before opening Android's package installer. Android requires the user to grant install permission and confirm the final installation step.
 
 ## Backups
 

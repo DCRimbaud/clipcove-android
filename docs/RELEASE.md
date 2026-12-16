@@ -65,7 +65,7 @@ The debug-signed test variants are written to `app/build/outputs/apk/stagingRele
 
 ## Update Delivery
 
-The in-app updater downloads release metadata, the matching checksum, and the APK directly from GitHub. It does not probe or switch through Gitee or public proxy routes. Publish ABI-specific APKs with matching `.sha256` assets on GitHub Releases; users need a network that can reach GitHub directly, such as a VPN where GitHub is otherwise blocked.
+The in-app updater downloads release metadata, the matching checksum, and the APK directly from GitHub. It does not probe or switch through Gitee or public proxy routes. Large assets use four parallel Range segments with persisted resume state and a single-stream fallback. Publish ABI-specific APKs with matching `.sha256` assets on GitHub Releases; users need a network that can reach GitHub directly, such as a VPN where GitHub is otherwise blocked.
 
 ## Licensing
 

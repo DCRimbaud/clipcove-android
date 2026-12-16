@@ -76,6 +76,7 @@
     <string name="parse_error_unsupported_platform">This platform is not supported yet.</string>
     <string name="parse_error_network">The network request failed. Check your connection and try again.</string>
     <string name="parse_error_risk_control">The platform temporarily limited access. Wait a moment and try again.</string>
+    <string name="parse_error_auth_required">This post requires login or is access-restricted. ClipCove only supports public content.</string>
     <string name="parse_error_content_unavailable">The post is unavailable, private, or has been removed.</string>
     <string name="parse_error_no_media">This post has no downloadable image or video.</string>
     <string name="parse_error_response_changed">The platform response changed. Try again later or update ClipCove.</string>
@@ -263,6 +264,7 @@
     <string name="update_available_size"> (about %1$s)</string>
     <string name="update_description_available">Tap to download and verify the APK%1$s directly from GitHub, then open the system installer. A working GitHub connection, such as a VPN, is required.</string>
     <string name="update_description_downloading">Downloading inside ClipCove. Keep the network connected.</string>
+    <string name="update_description_downloading_progress">Downloading update: %1$d%% · %2$s · %3$s / %4$s</string>
     <string name="update_description_permission">Allow ClipCove to install unknown apps in system settings, then return and tap again.</string>
     <string name="update_description_installer">Follow the system installer to finish upgrading. You can tap again after that page closes.</string>
     <string name="update_description_failed_retry">The last update attempt failed. Tap to retry.</string>

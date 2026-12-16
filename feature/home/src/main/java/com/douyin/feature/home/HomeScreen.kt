@@ -548,6 +548,7 @@ private fun ParseFailureType.localizedMessageRes(): Int = when (this) {
     ParseFailureType.UNSUPPORTED_PLATFORM -> SharedR.string.parse_error_unsupported_platform
     ParseFailureType.NETWORK -> SharedR.string.parse_error_network
     ParseFailureType.RISK_CONTROL -> SharedR.string.parse_error_risk_control
+    ParseFailureType.AUTH_REQUIRED -> SharedR.string.parse_error_auth_required
     ParseFailureType.CONTENT_UNAVAILABLE -> SharedR.string.parse_error_content_unavailable
     ParseFailureType.NO_MEDIA -> SharedR.string.parse_error_no_media
     ParseFailureType.RESPONSE_CHANGED -> SharedR.string.parse_error_response_changed

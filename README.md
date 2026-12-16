@@ -24,7 +24,7 @@ ClipCove is a local-first Android media downloader for **Douyin**, **Xiaohongshu
 - Local favorites and history that retain source URLs for reliable re-resolution
 - Versioned backup export and restore, including legacy backup compatibility
 - Sanitized local parser diagnostics and manual GitHub release checks
-- Direct GitHub in-app update downloads with SHA-256, package, version, and signing-certificate verification
+- Direct GitHub in-app updates with four-way Range resume, live speed, SHA-256, package, version, and signing-certificate verification
 - Clear-all data control and configurable release signing
 - Live Photo and audio merging with FFmpeg
 - Built-in WiFi transfer server for moving files to a computer
@@ -136,7 +136,7 @@ Versions before `1.0.2` used a different package ID. Uninstall the old test buil
 - Douyin and Xiaohongshu APIs, anti-bot checks, and SSR data structures change frequently.
 - Xiaohongshu `xsec_token` values expire, so old share links must be copied again.
 - Anonymous parsing may hit rate limits or verification challenges.
-- X/Twitter support only covers public statuses available through the public syndication endpoint; protected, login-only, age-gated, or removed posts are unavailable. X's `animated_gif` media is a silent MP4 loop, while real videos retain their original audio.
+- X/Twitter support only covers public statuses available through the public syndication endpoint; protected, login-only, age-gated, or removed posts show an explicit login/permission-required error. X's `animated_gif` media is a silent MP4 loop, while real videos retain their original audio.
 - In-app updates require a network that can reach GitHub directly, such as a VPN connection where GitHub is otherwise blocked.
 - Current GitHub release artifacts use debug signing. Configure your own release keystore before production distribution.
 - Android always displays a final system installation confirmation; ordinary apps cannot silently install updates.

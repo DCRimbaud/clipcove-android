@@ -48,7 +48,15 @@ class OkHttpTwitterRepository(
                 val body = response.body?.string().orEmpty()
                 Log.d(TAG, "Twitter status id=$statusId http=${response.code} bytes=${body.length}")
                 when {
-                    response.code == 401 || response.code == 403 || response.code == 429 ->
+                    response.code == 401 || response.code == 403 ->
+                        ParseResult.Failure(
+                            ParseFailure(
+                                ParseFailureType.AUTH_REQUIRED,
+                                "这条推文需要登录或当前账号无权访问",
+                                "HTTP ${response.code}",
+                            )
+                        )
+                    response.code == 429 ->
                         ParseResult.Failure(
                             ParseFailure(
                                 ParseFailureType.RISK_CONTROL,

@@ -52,6 +52,7 @@ Test at least once per release on a clean install:
 - Diagnostic export with a simulated failure
 - GitHub update check while offline and online
 - In-app update permission prompt, checksum validation, signature validation, download resume, and installer launch
+- Update download interrupted by VPN/route switch and app restart, then resumed without redownloading completed segments
 - Download pause, resume, retry, cancel, pause all, resume all, and retry all failed
 - Android 7.0 behavior for public Downloads export
 

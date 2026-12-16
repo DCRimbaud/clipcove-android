@@ -76,6 +76,7 @@
     <string name="parse_error_unsupported_platform">暂不支持这个平台。</string>
     <string name="parse_error_network">网络请求失败，请检查网络后重试。</string>
     <string name="parse_error_risk_control">平台暂时限制了访问，请稍后重试。</string>
+    <string name="parse_error_auth_required">这条内容需要登录或受访问权限限制，ClipCove 仅支持公开内容。</string>
     <string name="parse_error_content_unavailable">作品不存在、已删除或当前不可见。</string>
     <string name="parse_error_no_media">这条内容没有可下载的图片或视频。</string>
     <string name="parse_error_response_changed">平台返回内容发生变化，请稍后重试或更新 ClipCove。</string>
@@ -263,6 +264,7 @@
     <string name="update_available_size">（约 %1$s）</string>
     <string name="update_description_available">点按从 GitHub 直连下载并校验 APK%1$s，随后打开系统安装器。需要可访问 GitHub 的网络（例如 VPN）。</string>
     <string name="update_description_downloading">正在应用内下载更新，请保持网络连接。</string>
+    <string name="update_description_downloading_progress">正在下载更新：%1$d%% · %2$s · %3$s / %4$s</string>
     <string name="update_description_permission">请在系统页面允许 ClipCove 安装未知应用，然后返回本页再次点按。</string>
     <string name="update_description_installer">请按系统安装页提示完成升级；页面关闭后可再次点按。</string>
     <string name="update_description_failed_retry">上次更新没有完成，点按重试。</string>
